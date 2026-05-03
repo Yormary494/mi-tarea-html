@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PND 2022–2026 · Mapa Conceptual Interactivo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=DM+Serif+Display&display=swap');
+
+  :root {
+    --purple-50: #EEEDFE; --purple-200: #AFA9EC; --purple-600: #534AB7; --purple-800: #3C3489;
+    --teal-50: #E1F5EE; --teal-400: #1D9E75; --teal-600: #0F6E56; --teal-800: #085041;
+    --coral-50: #FAECE7; --coral-400: #D85A30; --coral-600: #993C1D; --coral-800: #712B13;
+    --amber-50: #FAEEDA; --amber-400: #BA7517; --amber-600: #854F0B; --amber-800: #633806;
+    --pink-50: #FBEAF0; --pink-400: #D4537E; --pink-600: #993556; --pink-800: #72243E;
+    --gray-100: #D3D1C7; --gray-400: #888780; --gray-600: #5F5E5A;
+    --bg: #0f0f13;
+    --bg2: #16161c;
+    --bg3: #1e1e28;
+    --line: rgba(255,255,255,0.08);
+    --text: #e8e6e0;
+    --text2: #9e9c94;
+    --text3: #5e5c56;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* header */
+  header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 0.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: linear-gradient(180deg, rgba(83,74,183,0.12) 0%, transparent 100%);
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 400;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 300;
+  }
+  .badge-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .03em;
+  }
+
+  /* canvas area */
+  .canvas-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 2rem 1rem 1rem;
+  }
+  svg#mapa {
+    display: block;
+    min-width: 680px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* SVG nodes */
+  .nd {
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .nd:hover { filter: brightness(1.12); }
+  .nd rect, .nd circle { transition: stroke-width 0.15s; }
+  .nd:hover rect, .nd:hover circle { stroke-width: 1.5px !important; }
+
+  /* panel overlay */
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+  }
+  #overlay.open { display: flex; }
+
+  .panel {
+    background: var(--bg2);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    max-width: 400px;
+    width: 100%;
+    position: relative;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .p-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .p-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+  .p-body {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .p-cite {
+    font-size: 11px;
+    color: var(--text3);
+    border-left: 2px solid rgba(255,255,255,0.12);
+    padding-left: 10px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .p-example {
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 14px;
+    line-height: 1.6;
+    border: 0.5px solid rgba(255,255,255,0.07);
+  }
+  .p-example strong {
+    color: var(--text);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-close {
+    flex: 1;
+    padding: 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+    border: 0.5px solid rgba(255,255,255,0.15);
+    color: var(--text2);
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .btn-close:hover { background: rgba(255,255,255,0.06); }
+
+  /* legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 1rem 2rem 2rem;
+    border-top: 0.5px solid var(--line);
+    margin-top: 1rem;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .leg-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* hint */
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    padding: 0 1rem 1.5rem;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PND 2022–2026 y su relación con la política fiscal</h1>
+  <p>Mapa conceptual interactivo · Principios de Economía y Hacienda Pública · Eje 2</p>
+  <div class="badge-row">
+    <span class="badge" style="background:rgba(83,74,183,.25);color:#AFA9EC;">Ley 2294 de 2023</span>
+    <span class="badge" style="background:rgba(29,158,117,.2);color:#5DCAA5;">Política fiscal</span>
+    <span class="badge" style="background:rgba(216,90,48,.2);color:#F0997B;">5 Transformaciones</span>
+    <span class="badge" style="background:rgba(186,117,23,.2);color:#FAC775;">$1.154,8 bill.</span>
+  </div>
+</header>
+
+<div class="canvas-wrap">
+<svg id="mapa" viewBox="0 0 680 730" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Mapa conceptual: PND 2022-2026 y política fiscal</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- ── NODO CENTRAL ── -->
+  <g class="nd" id="n-central" onclick="openPanel('central')">
+    <rect x="200" y="22" width="280" height="66" rx="12" fill="#2a2660" stroke="#534AB7" stroke-width="0.8"/>
+    <text font-family="'DM Serif Display',serif" font-size="14" fill="#c8c4f8" x="340" y="46" text-anchor="middle" dominant-baseline="central">PND 2022–2026</text>
+    <text font-family="'Sora',sans-serif" font-size="11" fill="#8580cc" x="340" y="66" text-anchor="middle" dominant-baseline="central">"Colombia Potencia Mundial de la Vida"</text>
+  </g>
+
+  <!-- conector central → objetivos -->
+  <path d="M 200 55 C 140 55 118 158 118 172" fill="none" stroke="rgba(175,169,236,0.4)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <!-- conector central → líneas -->
+  <path d="M 340 88 L 340 128" fill="none" stroke="rgba(240,153,123,0.4)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <!-- conector central → metas -->
+  <path d="M 480 55 C 550 55 568 158 568 172" fill="none" stroke="rgba(250,199,117,0.4)" stroke-width="0.8" marker-end="url(#arr)"/>
+
+  <!-- ── OBJETIVOS (izq) ── -->
+  <g class="nd" id="n-obj" onclick="openPanel('obj')">
+    <rect x="28" y="172" width="182" height="52" rx="8" fill="#0c2b22" stroke="#1D9E75" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="12" fill="#5DCAA5" x="119" y="191" text-anchor="middle" dominant-baseline="central">Objetivo general</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#3d8a65" x="119" y="209" text-anchor="middle" dominant-baseline="central">Paz total · nuevo contrato social</text>
+  </g>
+  <path d="M 119 224 L 119 254" fill="none" stroke="rgba(29,158,117,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <g class="nd" id="n-obj1" onclick="openPanel('obj1')">
+    <rect x="28" y="254" width="182" height="44" rx="8" fill="#0c2b22" stroke="#1D9E75" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#5DCAA5" x="119" y="271" text-anchor="middle" dominant-baseline="central">Superación de injusticias</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#3d8a65" x="119" y="287" text-anchor="middle" dominant-baseline="central">históricas y exclusiones</text>
+  </g>
+  <path d="M 119 298 L 119 328" fill="none" stroke="rgba(29,158,117,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <g class="nd" id="n-obj2" onclick="openPanel('obj2')">
+    <rect x="28" y="328" width="182" height="44" rx="8" fill="#0c2b22" stroke="#1D9E75" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#5DCAA5" x="119" y="345" text-anchor="middle" dominant-baseline="central">Transformación productiva</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#3d8a65" x="119" y="361" text-anchor="middle" dominant-baseline="central">en armonía con la naturaleza</text>
+  </g>
+
+  <!-- ── LÍNEAS ESTRATÉGICAS (centro) ── -->
+  <g class="nd" id="n-lineas" onclick="openPanel('lineas')">
+    <rect x="190" y="128" width="300" height="52" rx="8" fill="#2b1208" stroke="#D85A30" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="12" fill="#F0997B" x="340" y="147" text-anchor="middle" dominant-baseline="central">5 Líneas estratégicas</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#8a3d20" x="340" y="165" text-anchor="middle" dominant-baseline="central">Transformaciones · Ley 2294/2023 Art. 3°</text>
+  </g>
+  <path d="M 340 180 L 340 214" fill="none" stroke="rgba(216,90,48,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+
+  <!-- 5 transformaciones en fila -->
+  <g class="nd" id="n-t1" onclick="openPanel('t1')">
+    <rect x="14" y="214" width="120" height="60" rx="7" fill="#2b1208" stroke="#D85A30" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="74" y="232" text-anchor="middle" dominant-baseline="central">Seguridad</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="74" y="246" text-anchor="middle" dominant-baseline="central">humana y</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="74" y="260" text-anchor="middle" dominant-baseline="central">justicia social</text>
+    <text font-family="'Sora',sans-serif" font-weight="600" font-size="10" fill="#D85A30" x="74" y="272" text-anchor="middle" dominant-baseline="central">$743,7 bill.</text>
+  </g>
+  <g class="nd" id="n-t2" onclick="openPanel('t2')">
+    <rect x="148" y="214" width="120" height="60" rx="7" fill="#2b1208" stroke="#D85A30" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="208" y="238" text-anchor="middle" dominant-baseline="central">Convergencia</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="208" y="252" text-anchor="middle" dominant-baseline="central">regional</text>
+    <text font-family="'Sora',sans-serif" font-weight="600" font-size="10" fill="#D85A30" x="208" y="268" text-anchor="middle" dominant-baseline="central">$138,4 bill.</text>
+  </g>
+  <g class="nd" id="n-t3" onclick="openPanel('t3')">
+    <rect x="282" y="214" width="116" height="60" rx="7" fill="#2b1208" stroke="#D85A30" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="340" y="232" text-anchor="middle" dominant-baseline="central">Transf.</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="340" y="246" text-anchor="middle" dominant-baseline="central">productiva y</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="340" y="260" text-anchor="middle" dominant-baseline="central">acción climática</text>
+    <text font-family="'Sora',sans-serif" font-weight="600" font-size="10" fill="#D85A30" x="340" y="272" text-anchor="middle" dominant-baseline="central">$114,4 bill.</text>
+  </g>
+  <g class="nd" id="n-t4" onclick="openPanel('t4')">
+    <rect x="412" y="214" width="116" height="60" rx="7" fill="#2b1208" stroke="#D85A30" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="470" y="232" text-anchor="middle" dominant-baseline="central">Derecho</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="470" y="246" text-anchor="middle" dominant-baseline="central">humano a la</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="470" y="260" text-anchor="middle" dominant-baseline="central">alimentación</text>
+    <text font-family="'Sora',sans-serif" font-weight="600" font-size="10" fill="#D85A30" x="470" y="272" text-anchor="middle" dominant-baseline="central">$46,1 bill.</text>
+  </g>
+  <g class="nd" id="n-t5" onclick="openPanel('t5')">
+    <rect x="542" y="214" width="128" height="60" rx="7" fill="#2b1208" stroke="#D85A30" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="606" y="232" text-anchor="middle" dominant-baseline="central">Ordenamiento</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="606" y="246" text-anchor="middle" dominant-baseline="central">territorial</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#F0997B" x="606" y="260" text-anchor="middle" dominant-baseline="central">alrededor del agua</text>
+    <text font-family="'Sora',sans-serif" font-weight="600" font-size="10" fill="#D85A30" x="606" y="272" text-anchor="middle" dominant-baseline="central">$28,8 bill.</text>
+  </g>
+
+  <!-- ── METAS (der) ── -->
+  <g class="nd" id="n-metas" onclick="openPanel('metas')">
+    <rect x="454" y="172" width="210" height="52" rx="8" fill="#2b1e08" stroke="#BA7517" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="12" fill="#FAC775" x="559" y="191" text-anchor="middle" dominant-baseline="central">Metas financieras</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#7a5212" x="559" y="209" text-anchor="middle" dominant-baseline="central">$1.154,8 billones (2023–2026)</text>
+  </g>
+  <path d="M 559 224 L 559 254" fill="none" stroke="rgba(186,117,23,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <g class="nd" id="n-m1" onclick="openPanel('m1')">
+    <rect x="454" y="254" width="210" height="44" rx="8" fill="#2b1e08" stroke="#BA7517" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#FAC775" x="559" y="271" text-anchor="middle" dominant-baseline="central">Inversión privada apalancada</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#7a5212" x="559" y="287" text-anchor="middle" dominant-baseline="central">$949,7 billones adicionales</text>
+  </g>
+  <path d="M 559 298 L 559 328" fill="none" stroke="rgba(186,117,23,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <g class="nd" id="n-m2" onclick="openPanel('m2')">
+    <rect x="454" y="328" width="210" height="44" rx="8" fill="#2b1e08" stroke="#BA7517" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#FAC775" x="559" y="345" text-anchor="middle" dominant-baseline="central">Componente de paz</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#7a5212" x="559" y="361" text-anchor="middle" dominant-baseline="central">$50,4 billones focalizados</text>
+  </g>
+
+  <!-- ── SEPARADOR ── -->
+  <line x1="30" y1="408" x2="650" y2="408" stroke="rgba(255,255,255,0.07)" stroke-width="0.5" stroke-dasharray="4 4"/>
+  <text font-family="'Sora',sans-serif" font-size="10" fill="rgba(255,255,255,0.2)" x="340" y="422" text-anchor="middle">Relación con política fiscal · Eje 2</text>
+
+  <!-- conectores punteados hacia fiscal -->
+  <path d="M 119 372 C 119 440 160 450 180 452" fill="none" stroke="#BA7517" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+  <path d="M 210 276 C 195 410 250 448 268 450" fill="none" stroke="#1D9E75" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+  <path d="M 559 372 C 559 438 510 448 490 450" fill="none" stroke="#BA7517" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+  <!-- ── POLÍTICA FISCAL ── -->
+  <g class="nd" id="n-expansiva" onclick="openPanel('expansiva')">
+    <rect x="14" y="450" width="198" height="52" rx="8" fill="#2b1e08" stroke="#BA7517" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#FAC775" x="113" y="469" text-anchor="middle" dominant-baseline="central">Política fiscal expansiva</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#7a5212" x="113" y="487" text-anchor="middle" dominant-baseline="central">Gasto social sobre austeridad</text>
+  </g>
+
+  <g class="nd" id="n-sgp" onclick="openPanel('sgp')">
+    <rect x="240" y="450" width="200" height="52" rx="8" fill="#0c2b22" stroke="#1D9E75" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#5DCAA5" x="340" y="469" text-anchor="middle" dominant-baseline="central">SGP y transferencias</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#3d8a65" x="340" y="487" text-anchor="middle" dominant-baseline="central">$268,8 billones territoriales</text>
+  </g>
+
+  <g class="nd" id="n-regla" onclick="openPanel('regla')">
+    <rect x="466" y="450" width="200" height="52" rx="8" fill="#2b1e08" stroke="#BA7517" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#FAC775" x="566" y="469" text-anchor="middle" dominant-baseline="central">Regla fiscal · MFMP</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#7a5212" x="566" y="487" text-anchor="middle" dominant-baseline="central">Ley 819/03 · Ley 1473/11</text>
+  </g>
+
+  <!-- conectores →  fila final -->
+  <path d="M 113 502 L 113 542" fill="none" stroke="rgba(186,117,23,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <path d="M 340 502 L 340 542" fill="none" stroke="rgba(29,158,117,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+  <path d="M 566 502 L 566 542" fill="none" stroke="rgba(186,117,23,0.3)" stroke-width="0.8" marker-end="url(#arr)"/>
+
+  <!-- ── FILA FINAL ── -->
+  <g class="nd" id="n-riesgos" onclick="openPanel('riesgos')">
+    <rect x="14" y="542" width="198" height="52" rx="8" fill="#280e1e" stroke="#993556" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#ED93B1" x="113" y="561" text-anchor="middle" dominant-baseline="central">Riesgos de implementación</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#6b2440" x="113" y="578" text-anchor="middle" dominant-baseline="central">Deuda · inflación · corrupción</text>
+  </g>
+  <g class="nd" id="n-equidad" onclick="openPanel('equidad')">
+    <rect x="240" y="542" width="200" height="52" rx="8" fill="#0c2b22" stroke="#1D9E75" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#5DCAA5" x="340" y="561" text-anchor="middle" dominant-baseline="central">Equidad y redistribución</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#3d8a65" x="340" y="578" text-anchor="middle" dominant-baseline="central">Propósito fiscal de largo plazo</text>
+  </g>
+  <g class="nd" id="n-plan" onclick="openPanel('plan')">
+    <rect x="466" y="542" width="200" height="52" rx="8" fill="#2a2660" stroke="#534AB7" stroke-width="0.5"/>
+    <text font-family="'Sora',sans-serif" font-weight="500" font-size="11" fill="#c8c4f8" x="566" y="561" text-anchor="middle" dominant-baseline="central">PND como instrumento fiscal</text>
+    <text font-family="'Sora',sans-serif" font-size="10" fill="#6660a0" x="566" y="578" text-anchor="middle" dominant-baseline="central">Ley 152/94 · Arts. 339-344 C.P.</text>
+  </g>
+
+  <!-- hint -->
+  <text font-family="'Sora',sans-serif" font-size="11" fill="rgba(255,255,255,0.18)" x="340" y="622" text-anchor="middle">Toca cualquier nodo para ampliar información</text>
+</svg>
+</div>
+
+<!-- leyenda -->
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#534AB7"></div>Nodo central</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div>Objetivos</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#D85A30"></div>Líneas estratégicas</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#BA7517"></div>Metas · Política fiscal</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#993556"></div>Riesgos</div>
+  <div class="leg-item" style="color:rgba(255,255,255,0.2)">- - -&nbsp; Conexión fiscal</div>
+</div>
+
+<p class="hint">Archivo interactivo · Funciona offline en cualquier navegador · Sin conexión a internet requerida</p>
+
+<!-- MODAL -->
+<div id="overlay" onclick="closeIfBg(event)">
+  <div class="panel">
+    <span class="p-tag" id="p-tag"></span>
+    <p class="p-title" id="p-title"></p>
+    <p class="p-body" id="p-body"></p>
+    <div class="p-example" id="p-example" style="display:none">
+      <strong>Ejemplo / Dato clave</strong>
+      <span id="p-example-text"></span>
+    </div>
+    <p class="p-cite" id="p-cite"></p>
+    <div class="btn-row">
+      <button class="btn-close" onclick="closePanel()">Cerrar ↩</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  central: {
+    tag:"Nodo central", tc:"rgba(83,74,183,.35)", tt:"#c8c4f8",
+    title:"PND 2022–2026 «Colombia Potencia Mundial de la Vida»",
+    body:"Es la ley que fija los objetivos, metas y estrategias del gobierno para el cuatrienio. Según el Eje 2, el PND es el instrumento que articula los presupuestos con las prioridades de desarrollo económico y social. Fue expedido mediante la Ley 2294 del 19 de mayo de 2023.",
+    ex:"El PND tiene prelación sobre las demás leyes. Si el Congreso no lo aprueba en 3 meses, el gobierno puede ponerlo en vigencia por decreto (Art. 341 C.P.).",
+    cite:"Ley 2294/2023 · Ley 152 de 1994 · DNP (2019) · Art. 339-344, Constitución Política"
+  },
+  obj: {
+    tag:"Objetivo general", tc:"rgba(29,158,117,.25)", tt:"#5DCAA5",
+    title:"Objetivo: paz total y nuevo contrato social",
+    body:"El Art. 1° de la Ley 2294/2023 establece que el PND busca construir un nuevo contrato social para superar injusticias históricas, lograr la no repetición del conflicto y alcanzar la paz total como condición para una vida digna basada en la justicia.",
+    ex:"La «paz total» es a la vez el objetivo y el eje transversal del Plan, lo que significa que todas las transformaciones deben contribuir a ella.",
+    cite:"Art. 1°, Ley 2294/2023 · Art. 2°, Constitución Política de Colombia"
+  },
+  obj1: {
+    tag:"Objetivo", tc:"rgba(29,158,117,.25)", tt:"#5DCAA5",
+    title:"Superación de injusticias históricas y exclusiones",
+    body:"El PND reconoce que Colombia tiene deudas históricas con poblaciones excluidas. Esto se conecta con el propósito fiscal de largo plazo: redistribuir la riqueza para reducir desigualdades sociales y económicas, como lo describe el Eje 2.",
+    ex:"El Plan incluye enfoques diferenciales para comunidades indígenas ($20 bill.), afrocolombianas ($29,265 bill.) y víctimas del conflicto.",
+    cite:"Arts. 1° y 3°, Ley 2294/2023 · Eje 2: propósitos de la política fiscal"
+  },
+  obj2: {
+    tag:"Objetivo", tc:"rgba(29,158,117,.25)", tt:"#5DCAA5",
+    title:"Transformación productiva en armonía con la naturaleza",
+    body:"El Plan busca diversificar la economía, reducir la dependencia extractiva y avanzar hacia energías limpias. Esto requiere inversión en infraestructura e I+D, herramientas clásicas de la política fiscal de largo plazo según el Eje 2.",
+    ex:"Colombia depende históricamente del petróleo y el carbón. El PND apuesta por reindustrialización con energías limpias para reducir esa vulnerabilidad fiscal.",
+    cite:"Art. 3°, num. 4, Ley 2294/2023 · Eje 2: herramientas de la política fiscal"
+  },
+  lineas: {
+    tag:"Líneas estratégicas", tc:"rgba(216,90,48,.25)", tt:"#F0997B",
+    title:"Las 5 transformaciones del PND",
+    body:"El Art. 3° de la Ley 2294/2023 define 5 transformaciones como ejes estratégicos: seguridad humana, convergencia regional, transformación productiva, derecho a la alimentación y ordenamiento territorial. Cada una tiene asignación presupuestal específica en la Tabla II de la ley.",
+    ex:"La distribución revela prioridades: Seguridad Humana concentra el 64,4% del presupuesto, lo que refleja una clara apuesta redistributiva.",
+    cite:"Art. 3°, Ley 2294/2023 · Tabla II: distribución fuentes públicas por transformación"
+  },
+  t1: {
+    tag:"Transformación 1", tc:"rgba(216,90,48,.25)", tt:"#F0997B",
+    title:"Seguridad humana y justicia social · $743,7 bill.",
+    body:"Recibe el 64,4% de toda la inversión del Plan. Cubre salud, protección social, justicia e infraestructura para el buen vivir. Es la apuesta redistributiva más grande, coherente con el mandato del Art. 366 C.P. sobre bienestar general como finalidad social del Estado.",
+    ex:"$743,7 billones equivalen a más que el presupuesto de las otras cuatro transformaciones juntas, lo que muestra la prioridad del gasto social en este gobierno.",
+    cite:"Tabla II, Art. 5°, Ley 2294/2023 · Art. 366, Constitución Política"
+  },
+  t2: {
+    tag:"Transformación 2", tc:"rgba(216,90,48,.25)", tt:"#F0997B",
+    title:"Convergencia regional · $138,4 bill.",
+    body:"Destina $138,4 billones para reducir brechas entre regiones. Se articula con el SGP (transferencias territoriales) y con el propósito fiscal de promover el crecimiento económico en todo el territorio, no solo en los centros urbanos.",
+    ex:"Colombia es uno de los países más desiguales en distribución regional: Bogotá y Medellín concentran el grueso del PIB, mientras departamentos como Chocó o Vaupés tienen índices de pobreza superiores al 60%.",
+    cite:"Tabla II y Art. 3° num. 5, Ley 2294/2023 · Arts. 356-357 C.P."
+  },
+  t3: {
+    tag:"Transformación 3", tc:"rgba(216,90,48,.25)", tt:"#F0997B",
+    title:"Transformación productiva y acción climática · $114,4 bill.",
+    body:"Financia la diversificación económica, energías limpias y reindustrialización. Conecta con el fomento del crecimiento productivo, objetivo fiscal de largo plazo según el Eje 2: invertir en conocimiento e innovación para aumentar la capacidad productiva del país.",
+    ex:"La «cláusula de escape» de la regla fiscal se activó parcialmente para financiar esta transición, lo que genera el riesgo de mayor endeudamiento si los ingresos no crecen al mismo ritmo.",
+    cite:"Tabla II y Art. 3° num. 4, Ley 2294/2023 · Ley 1473/2011 · Eje 2"
+  },
+  t4: {
+    tag:"Transformación 4", tc:"rgba(216,90,48,.25)", tt:"#F0997B",
+    title:"Derecho humano a la alimentación · $46,1 bill.",
+    body:"Busca soberanía alimentaria a través de disponibilidad, acceso y adecuación de alimentos. Se relaciona con los servicios públicos subsidiados como herramienta clásica de redistribución fiscal descrita en el Eje 2.",
+    ex:"Colombia tiene paradoja alimentaria: es exportador de alimentos, pero el 12,2% de su población sufre inseguridad alimentaria moderada o grave (FAO, 2023).",
+    cite:"Tabla II y Art. 3° num. 3, Ley 2294/2023 · Eje 2: redistribución de la riqueza"
+  },
+  t5: {
+    tag:"Transformación 5", tc:"rgba(216,90,48,.25)", tt:"#F0997B",
+    title:"Ordenamiento territorial alrededor del agua · $28,8 bill.",
+    body:"Aunque es el menor rubro, tiene impacto focalizado en territorios más vulnerables. Reconoce la vulnerabilidad climática de Colombia como riesgo fiscal concreto: fenómenos como La Niña generan gastos no previstos que desvían recursos del Plan.",
+    ex:"El fenómeno La Niña 2010-2011 costó al Estado colombiano cerca de $11,2 billones en atención de emergencias, más del 2% del PIB de ese año.",
+    cite:"Tabla II y Art. 3° num. 1, Ley 2294/2023 · Eje 2: riesgos externos"
+  },
+  metas: {
+    tag:"Metas", tc:"rgba(186,117,23,.25)", tt:"#FAC775",
+    title:"Meta de inversión total: $1.154,8 billones",
+    body:"El Art. 5° de la Ley 2294/2023 fija la meta de inversión pública para el cuatrienio. Esta cifra convierte los objetivos del Plan en compromisos fiscales concretos, articulando planificación y presupuesto tal como lo describe el Eje 2 al definir el PND.",
+    ex:"La principal fuente es el Presupuesto General de la Nación ($577,4 bill. / 50%), seguido del SGP ($268,8 bill. / 23,3%) y recursos territoriales ($145,8 bill. / 12,6%).",
+    cite:"Art. 5° y Tabla I, Ley 2294/2023 · Eje 2: el PND como instrumento fiscal"
+  },
+  m1: {
+    tag:"Meta financiera", tc:"rgba(186,117,23,.25)", tt:"#FAC775",
+    title:"Inversión privada apalancada: $949,7 billones",
+    body:"El PND proyecta que la inversión pública jalonará inversión privada adicional. Esto refleja la función de la política fiscal expansiva: el gasto estatal actúa como catalizador del crecimiento económico y la generación de empleo, según el Eje 2.",
+    ex:"Por cada peso invertido por el Estado, el Plan espera que el sector privado invierta aproximadamente $0,82 pesos adicionales, un efecto multiplicador ambicioso.",
+    cite:"Art. 5°, Ley 2294/2023 · Eje 2: política fiscal expansiva y crecimiento"
+  },
+  m2: {
+    tag:"Meta financiera", tc:"rgba(186,117,23,.25)", tt:"#FAC775",
+    title:"Componente de paz: $50,4 billones",
+    body:"Recursos focalizados en territorios afectados por el conflicto. Es una medida redistributiva explícita: los territorios con mayor rezago reciben inversión diferenciada. Se conecta con la equidad como propósito de largo plazo de la política fiscal.",
+    ex:"El 63,7% de estos recursos ($32,1 bill.) va a Seguridad Humana y Justicia Social en zonas de conflicto, reconociendo que la paz y el desarrollo social son inseparables.",
+    cite:"Tabla III, Art. 5°, Ley 2294/2023 · Eje 2: propósitos de la política fiscal"
+  },
+  expansiva: {
+    tag:"Política fiscal", tc:"rgba(186,117,23,.25)", tt:"#FAC775",
+    title:"Política fiscal expansiva en el PND",
+    body:"El Eje 2 define la política fiscal expansiva como el aumento del gasto público para estimular la economía, generando déficit fiscal. El PND opera bajo esta lógica con $1.154,8 billones de inversión y la cláusula de escape de la regla fiscal activada.",
+    ex:"Durante el COVID-19 (2020), Colombia aplicó política expansiva similar: Decreto 417/2020 (emergencia), FOME ($14,8 bill.) y subsidio del 40% del salario mínimo (Decreto 639/2020).",
+    cite:"Eje 2: tipos de política fiscal · Ley 1473/2011 · Ley 2294/2023 Art. 6°"
+  },
+  sgp: {
+    tag:"Política fiscal", tc:"rgba(29,158,117,.25)", tt:"#5DCAA5",
+    title:"SGP: transferencias gubernamentales",
+    body:"El Sistema General de Participaciones aporta $268,8 billones al PND — el 23,3% del total. Es el mecanismo constitucional (Arts. 356-357 C.P.) para trasladar recursos a los territorios para salud y educación. El Eje 2 lo describe como herramienta fundamental de la política fiscal.",
+    ex:"El SGP se distribuye así: 58,5% para educación, 24,5% para salud y 17% para agua potable, saneamiento y otros servicios generales.",
+    cite:"Arts. 356-357, C.P. · Tabla I, Art. 5°, Ley 2294/2023 · Eje 2: transferencias"
+  },
+  regla: {
+    tag:"Política fiscal", tc:"rgba(186,117,23,.25)", tt:"#FAC775",
+    title:"Regla fiscal y Marco Fiscal de Mediano Plazo",
+    body:"La Ley 819/2003 y la Ley 1473/2011 limitan el endeudamiento para proteger la sostenibilidad fiscal. El Art. 6° del PND reconoce esta restricción. La cláusula de escape permite suspender esos límites ante circunstancias extraordinarias por hasta 3 años.",
+    ex:"La deuda externa de Colombia alcanzó US$203.285 millones al primer trimestre de 2025 (48,1% del PIB), según el Banco de la República (2025). Esta cifra ilustra el riesgo fiscal concreto del endeudamiento excesivo.",
+    cite:"Ley 819/2003 · Ley 1473/2011 · Ley 2155/2021 (CARF) · Banco de la República (2025)"
+  },
+  riesgos: {
+    tag:"Riesgos", tc:"rgba(153,53,86,.25)", tt:"#ED93B1",
+    title:"Riesgos de implementación del PND",
+    body:"El Eje 2 advierte que la solidez fiscal depende de anticipar riesgos. Los principales son fiscales (deuda al 48,1% del PIB), macroeconómicos (inflación, recesión), institucionales (corrupción, bloqueos legislativos), territoriales (baja capacidad municipal) y externos (crisis climática).",
+    ex:"Si el servicio de la deuda escala, los sectores de salud y educación serían los primeros afectados — exactamente los que concentran el 64% del presupuesto del PND (Eje 2).",
+    cite:"Eje 2: conclusiones y análisis de riesgos · Banco de la República (2025) · Art. 364 C.P."
+  },
+  equidad: {
+    tag:"Equidad", tc:"rgba(29,158,117,.25)", tt:"#5DCAA5",
+    title:"Equidad y redistribución como propósito fiscal",
+    body:"El Eje 2 establece que la política fiscal de largo plazo debe redistribuir la riqueza para reducir desigualdades. El PND lo concreta con el 64% del gasto en seguridad humana y el componente de paz. Pero la equidad real depende de que esos recursos lleguen efectivamente a los más vulnerables.",
+    ex:"Colombia tiene un índice de Gini de 0,54 (DANE 2022), uno de los más altos de América Latina. El PND apuesta a reducirlo mediante gasto social focalizado.",
+    cite:"Eje 2: propósitos de largo plazo · Art. 1°, Ley 2294/2023 · Art. 366, C.P."
+  },
+  plan: {
+    tag:"Planificación", tc:"rgba(83,74,183,.35)", tt:"#c8c4f8",
+    title:"El PND como instrumento de planificación fiscal",
+    body:"La Ley 152/1994 y los Arts. 339-344 C.P. establecen el PND como ley con prelación. Convierte los objetivos políticos en compromisos presupuestales vinculantes para todas las entidades públicas nacionales y territoriales, articulando planificación y presupuesto.",
+    ex:"A diferencia del MFMP (Marco Fiscal de Mediano Plazo, 10 años) que proyecta ingresos y gastos, el PND fija metas concretas de inversión y es aprobado por el Congreso con rango de ley.",
+    cite:"Ley 152/1994 · Arts. 339-344, C.P. · Ley 819/2003 (MFMP) · DNP (2019)"
+  }
+};
+
+function openPanel(id) {
+  const d = DATA[id];
+  if (!d) return;
+  const tag = document.getElementById('p-tag');
+  tag.textContent = d.tag;
+  tag.style.background = d.tc;
+  tag.style.color = d.tt;
+  document.getElementById('p-title').textContent = d.title;
+  document.getElementById('p-body').textContent = d.body;
+  document.getElementById('p-cite').textContent = d.cite;
+  const exDiv = document.getElementById('p-example');
+  const exText = document.getElementById('p-example-text');
+  if (d.ex) {
+    exText.textContent = d.ex;
+    exDiv.style.display = 'block';
+  } else {
+    exDiv.style.display = 'none';
+  }
+  document.getElementById('overlay').classList.add('open');
+}
+function closePanel() {
+  document.getElementById('overlay').classList.remove('open');
+}
+function closeIfBg(e) {
+  if (e.target === document.getElementById('overlay')) closePanel();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+</script>
+</body>
+</html>
